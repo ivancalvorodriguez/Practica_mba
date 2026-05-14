@@ -1,0 +1,175 @@
+{
+  "simulation": {
+    "days": 30, // Numero de dias simulados. Subirlo permite ver efectos a largo plazo, pero aumenta el tiempo de ejecucion.
+    "output_dir": "salidas_modelo", // Carpeta donde se guardan los CSV y las graficas generadas al terminar la simulacion.
+    "data_dir": ".", // Carpeta donde estan los archivos de entrada del modelo. "." significa la carpeta actual del proyecto.
+    "verbose": true, // Activa mensajes de progreso en consola. Pon false si quieres una ejecucion mas limpia.
+    "seed": 42, // Semilla aleatoria. Mantenerla fija permite repetir los mismos resultados con los mismos parametros.
+    "max_buildings": null, // Limite de edificios a cargar. null usa todos; un numero pequeno sirve para pruebas rapidas.
+    "citizens_per_building": 30, // Capacidad maxima de viviendas por edificio. Tambien limita cuantos residentes puede tener cada comunidad.
+    "min_initial_occupancy": 15, // Minimo de residentes iniciales por edificio. Valores altos arrancan con menos viviendas vacias.
+    "monthly_interval_days": 30 // Frecuencia de los procesos mensuales: pagos, votaciones, resumen por barrio y conteo de mudanzas.
+  },
+  "data_weights": {
+    "neighborhood_score_weight": 0.7, // Importancia del score ecologico calculado para el barrio al crear su ecologia base.
+    "neighborhood_recycling_weight": 0.3, // Importancia de la cercania/acceso a reciclaje en la ecologia base del barrio.
+    "economic_pressure_price_weight": 0.6, // Peso del precio por m2 en la presion economica. Subirlo hace que vivir en zonas caras pese mas.
+    "economic_pressure_income_weight": 0.4, // Peso de la renta del barrio en la presion economica. Subirlo hace que la renta baja pese mas.
+    "building_score_weight": 0.75, // Peso del score ecologico propio del edificio al calcular la ecologia de cada comunidad.
+    "building_recycling_weight": 0.25, // Peso del acceso a reciclaje en la ecologia del edificio/comunidad.
+    "missing_recycling_access": 0.5 // Valor neutral usado cuando falta distancia a reciclaje. 0 es mal acceso, 1 es muy buen acceso.
+  },
+  "population": {
+    "salary_min": 550.0, // Salario mensual minimo. Evita ciudadanos con ingresos extremadamente bajos por ruido estadistico.
+    "salary_std_fraction": 0.18, // Dispersion salarial alrededor de la renta media del barrio. Subirlo crea mas desigualdad interna.
+    "economic_level_std": 0.12, // Dispersion del nivel economico individual respecto al nivel economico del barrio.
+    "ecological_awareness_std": 0.1, // Ruido inicial de conciencia ecologica antes de aplicar el perfil personal.
+    "economic_awareness_std": 0.12, // Ruido inicial de conciencia economica respecto a la presion economica del barrio.
+    "comfort_preference_min": 0.2, // Menor preferencia inicial por comodidad y baja regulacion. Valores bajos aceptan mas normas.
+    "comfort_preference_max": 0.9, // Mayor preferencia inicial por comodidad y baja regulacion. Valores altos rechazan mas normas.
+    "occupancy_beta_alpha": 6.5, // Controla la forma de la ocupacion inicial. Mas alto tiende a edificios mas llenos.
+    "occupancy_beta_beta": 1.5 // Controla la forma de la ocupacion inicial. Mas alto tiende a edificios menos llenos.
+  },
+  "citizen": {
+    "initial_money_salary_min": 0.5, // Ahorro minimo inicial medido en meses de salario. 1.0 equivale a un mes de salario.
+    "initial_money_salary_max": 3.5, // Ahorro maximo inicial medido en meses de salario. Subirlo facilita mudanzas por compra.
+    "profiles": ["eco", "neutral", "anti"], // Perfiles ecologicos disponibles para los ciudadanos.
+    "profile_weights": [0.3, 0.5, 0.2], // Probabilidad de cada perfil en el mismo orden que profiles. Deben representar una distribucion.
+    "profile_ecological_distribution": {
+      "eco": {
+        "mean": 0.85, // Conciencia ecologica media de ciudadanos eco. Cerca de 1 significa muy concienciados.
+        "std": 0.1 // Variabilidad dentro del perfil eco. Subirlo hace que este grupo sea menos homogeneo.
+      },
+      "neutral": {
+        "mean": 0.55, // Conciencia ecologica media de ciudadanos neutrales.
+        "std": 0.2 // Variabilidad dentro del perfil neutral. Es mayor porque puede mezclar actitudes diversas.
+      },
+      "anti": {
+        "mean": 0.25, // Conciencia ecologica media de ciudadanos anti. Cerca de 0 significa poca prioridad ambiental.
+        "std": 0.1 // Variabilidad dentro del perfil anti.
+      }
+    },
+    "initial_ecological_profile_weight": 0.8, // Peso del perfil personal en la conciencia ecologica inicial.
+    "initial_ecological_community_weight": 0.2, // Peso del entorno donde vive inicialmente. Subirlo hace que el barrio moldee mas al ciudadano.
+    "moving_threshold_base": 0.8, // Satisfaccion base que necesita un ciudadano para no plantearse mudarse.
+    "moving_threshold_economic_weight": 0.45, // Cuanto reduce el nivel economico alto la resistencia a mudarse. Subirlo aumenta movilidad de ricos.
+    "moving_threshold_noise_min": -0.04, // Variacion aleatoria minima del umbral de mudanza individual.
+    "moving_threshold_noise_max": 0.04, // Variacion aleatoria maxima del umbral de mudanza individual.
+    "moving_threshold_min": 0.25, // Umbral minimo permitido. Evita ciudadanos demasiado dispuestos a mudarse siempre.
+    "moving_threshold_max": 0.88, // Umbral maximo inicial. Evita ciudadanos casi imposibles de satisfacer.
+    "moving_threshold_increment_base": 0.05, // Aumento del umbral tras mudarse una vez. Representa friccion o cansancio tras cambiar de vivienda.
+    "moving_threshold_increment_per_move": 0.02, // Aumento extra por cada mudanza previa. Subirlo reduce mudanzas repetidas.
+    "moving_threshold_after_move_max": 0.95, // Limite maximo del umbral despues de varias mudanzas.
+    "capital_gain_tax_rate": 0.1, // Impuesto sobre la ganancia al vender vivienda. Subirlo dificulta mudanzas con plusvalia.
+    "spending_base": 0.1, // Parte base del salario que se gasta cada mes antes de preferencias y regulacion.
+    "spending_ecological_weight": 0.22, // Aumento del gasto por conciencia ecologica. Subirlo hace mas caro vivir de forma eco.
+    "spending_economic_weight": -0.24, // Reduccion del gasto por conciencia economica. Es negativo porque ahorrar reduce gasto.
+    "spending_regulation_weight": 0.06, // Aumento del gasto por regulacion comunitaria.
+    "spending_noise_min": -0.03, // Variacion mensual minima del porcentaje de gasto.
+    "spending_noise_max": 0.03, // Variacion mensual maxima del porcentaje de gasto.
+    "spending_min": 0.15, // Porcentaje minimo del salario que puede gastarse al mes.
+    "spending_max": 0.82, // Porcentaje maximo del salario que puede gastarse al mes.
+    "ecological_pull_weight": 0.1, // Velocidad con la que el ciudadano se adapta a la ecologia media de su comunidad.
+    "ecological_baseline_pull_weight": 0.03, // Fuerza que devuelve al ciudadano hacia su conciencia ecologica inicial.
+    "ecological_decay": 0.004, // Perdida diaria general de conciencia ecologica si el entorno no la refuerza.
+    "savings_salary_multiplier": 3.0, // Referencia de ahorro: 3.0 significa que tres salarios cuentan como liquidez alta.
+    "minimum_spending_for_burden": 0.35, // Gasto minimo usado para calcular carga economica aunque el gasto real sea menor.
+    "economic_awareness_baseline_weight": 0.55, // Peso de la tendencia economica original del ciudadano al actualizar su conciencia economica.
+    "economic_awareness_burden_weight": 0.45, // Peso de la carga mensual real al actualizar la conciencia economica.
+    "economic_pressure_weight": 0.08, // Aumento de conciencia economica cuando el ciudadano tiene poco ahorro.
+    "economic_awareness_adjustment_rate": 0.1 // Velocidad diaria con la que cambia la conciencia economica hacia su objetivo.
+  },
+  "satisfaction": {
+    "affordability_price_m2_factor": 0.0022, // Penalizacion indirecta por vivir en zonas caras. Subirlo reduce satisfaccion en barrios caros.
+    "liquidity_salary_multiplier": 2.0, // Meses de salario usados para medir liquidez en satisfaccion. Menor valor hace mas facil sentirse solvente.
+    "policy_fatigue_per_measure": 0.08, // Perdida de satisfaccion por cada medida comunitaria activa.
+    "policy_fatigue_max": 0.3, // Tope de perdida por acumulacion de medidas. Evita que la fatiga domine toda la satisfaccion.
+    "eco_match_weight": 0.28, // Peso de vivir en una comunidad parecida a la conciencia ecologica del ciudadano.
+    "affordability_weight": 0.28, // Peso de que la comunidad sea economicamente asumible.
+    "comfort_weight": 0.14, // Peso de la comodidad frente a regulacion. Subirlo penaliza comunidades muy reguladas.
+    "liquidity_weight": 0.1 // Peso de tener dinero disponible en la satisfaccion.
+  },
+  "utility": {
+    "eco_match_weight": 0.2, // Importancia del encaje ecologico cuando un ciudadano compara posibles destinos.
+    "affordability_weight": 0.4, // Importancia del coste al evaluar una mudanza.
+    "comfort_weight": 0.4 // Importancia de la comodidad/regulacion al evaluar una mudanza.
+  },
+  "moving": {
+    "daily_probability": 0.1, // Probabilidad diaria de revisar posibles mudanzas si la satisfaccion es baja.
+    "minimum_utility_gain": 0.05, // Mejora minima necesaria para que una alternativa sea atractiva.
+    "candidate_sample_fraction": 0.1, // Fraccion de candidatos que el ciudadano realmente mira. Simula informacion limitada.
+    "top_homes_considered": 3, // Numero de viviendas libres mas parecidas a la actual que evalua en cada comunidad candidata.
+    "affordability_score_weight": 0.1, // Peso del dinero disponible despues de comprar. Subirlo hace mas prudente la eleccion.
+    "same_price_band_eur_m2": 500, // Rango de precio m2 considerado economicamente comparable al barrio actual.
+    "rich_economic_level_threshold": 0.65, // Nivel economico desde el que un ciudadano tambien mira zonas de precio igual o superior.
+    "rich_candidates_sample_size": 6, // Numero de comunidades mas caras que se agregan al conjunto de candidatos.
+    "candidate_sample_size": 18, // Numero maximo de comunidades asequibles que entran como candidatas antes del muestreo final.
+    "mismatch_threshold": 0.35, // Diferencia ecologica a partir de la cual aumenta la urgencia de mudarse.
+    "mismatch_penalty_weight": 0.08, // Intensidad con la que el desajuste ecologico baja el umbral efectivo de mudanza.
+    "mismatch_penalty_scale": 0.65, // Escala de normalizacion del desajuste; valores menores hacen mas fuerte la penalizacion.
+    "effective_threshold_min": 0.2 // Umbral efectivo minimo para no convertir cualquier desajuste en mudanza inmediata.
+  },
+  "vote": {
+    "local_bonus": 0.05, // Bonus de utilidad al votar medidas verdes si la comunidad esta ecologicamente atrasada.
+    "local_bonus_ecology_threshold": 0.6, // Solo se aplica el bonus local por debajo de este nivel ecologico comunitario.
+    "approval_majority_share": 0.5 // Proporcion minima de votos favorables. 0.5 equivale a mayoria simple estricta.
+  },
+  "community": {
+    "initial_regulation_base": 0.15, // Nivel minimo de regulacion inicial en todas las comunidades.
+    "initial_regulation_ecology_weight": 0.35, // Cuanto aumenta la regulacion inicial en comunidades mas ecologicas.
+    "initial_funds": 400.0, // Dinero inicial disponible en cada comunidad para aplicar medidas.
+    "home_area_min": 60.0, // Superficie base minima al crear viviendas.
+    "home_area_max": 105.0, // Superficie base maxima al crear viviendas.
+    "home_area_variation_min": -0.05, // Variacion minima de superficie dentro de un edificio respecto a la base.
+    "home_area_variation_max": 0.05, // Variacion maxima de superficie dentro de un edificio respecto a la base.
+    "home_area_clip_min": 45.0, // Superficie minima absoluta permitida tras aplicar variacion.
+    "home_area_clip_max": 140.0, // Superficie maxima absoluta permitida tras aplicar variacion.
+    "home_ecological_factor_base": 0.88, // Factor base aplicado al valor de vivienda por calidad/ecologia.
+    "home_ecological_factor_weight": 0.24, // Cuanto encarece una vivienda estar en una comunidad mas ecologica.
+    "home_value_noise_min": 0.92, // Ruido minimo del valor de vivienda. Simula diferencias no explicadas entre viviendas.
+    "home_value_noise_max": 1.08, // Ruido maximo del valor de vivienda. Simula diferencias no explicadas entre viviendas.
+    "target_home_income_multiplier_min": 1.2, // Multiplicador minimo usado para asignar inicialmente viviendas acordes a la renta.
+    "target_home_income_multiplier_base": 0.8, // Base del multiplicador de renta; se suma a la ecologia comunitaria.
+    "monthly_fee_base": 8.0, // Cuota mensual fija por residente antes de precio m2 y medidas activas.
+    "monthly_fee_price_m2_factor": 0.0018, // Parte de la cuota mensual que crece con el precio m2 del barrio.
+    "home_fee_value_factor": 0.0005, // Parte de la cuota individual que crece con el valor estimado de la vivienda.
+    "home_fee_fixed_maintenance": 5.0 // Mantenimiento fijo mensual asociado a cada vivienda.
+  },
+  "policy": {
+    "retire_probability": 0.35, // Probabilidad mensual de que una comunidad proponga retirar una medida activa en vez de crear otra.
+    "retire_eco_effect_fraction": 0.85, // Fraccion del efecto ecologico que se pierde al retirar una medida.
+    "low_ecology_threshold": 0.45, // Si la comunidad esta por debajo, prioriza la politica con mayor efecto ecologico.
+    "low_recycling_threshold": 0.4, // Si el reciclaje es bajo, se intenta priorizar la politica preferred_low_recycling_policy.
+    "preferred_low_recycling_policy": "nuevos_contenedores", // Medida preferida cuando el problema principal es acceso a reciclaje.
+    "catalog": [
+      {
+        "name": "nuevos_contenedores", // Nombre interno de la medida; debe ser unico dentro del catalogo.
+        "eco_effect": 0.07, // Mejora directa del nivel ecologico comunitario si se aprueba.
+        "regulation": 0.01, // Cambio en el nivel de regulacion. Positivo significa mas normas/exigencia.
+        "monthly_cost": 9.0, // Coste mensual añadido a residentes. Si es negativo funciona como bonificacion.
+        "community_cost": 180.0 // Coste pagado desde los fondos comunitarios al aprobar la medida.
+      },
+      {
+        "name": "compostaje_comunitario", // Nombre interno de la medida; debe ser unico dentro del catalogo.
+        "eco_effect": 0.06, // Mejora directa del nivel ecologico comunitario si se aprueba.
+        "regulation": 0.03, // Cambio en el nivel de regulacion. Positivo significa mas normas/exigencia.
+        "monthly_cost": 7.0, // Coste mensual añadido a residentes. Si es negativo funciona como bonificacion.
+        "community_cost": 150.0 // Coste pagado desde los fondos comunitarios al aprobar la medida.
+      },
+      {
+        "name": "bonificacion_reciclaje", // Nombre interno de la medida; debe ser unico dentro del catalogo.
+        "eco_effect": 0.04, // Mejora directa del nivel ecologico comunitario si se aprueba.
+        "regulation": -0.01, // Cambio en el nivel de regulacion. Negativo significa menos carga regulatoria.
+        "monthly_cost": -4.0, // Coste mensual añadido a residentes. Al ser negativo reduce la cuota.
+        "community_cost": 120.0 // Coste pagado desde los fondos comunitarios al aprobar la medida.
+      },
+      {
+        "name": "restriccion_aparcamiento", // Nombre interno de la medida; debe ser unico dentro del catalogo.
+        "eco_effect": 0.08, // Mejora directa del nivel ecologico comunitario si se aprueba.
+        "regulation": 0.08, // Cambio en el nivel de regulacion. Alto valor implica mas incomodidad para perfiles sensibles.
+        "monthly_cost": 5.0, // Coste mensual añadido a residentes. Si es negativo funciona como bonificacion.
+        "community_cost": 90.0 // Coste pagado desde los fondos comunitarios al aprobar la medida.
+      }
+    ]
+  }
+}
